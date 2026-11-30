@@ -4,10 +4,9 @@ excerpt: "Seminar talks, conference contributions, and workshop records, with sl
 permalink: /events/
 ---
 
-An archive of seminar talks, conference contributions, and workshops. Slides and posters are available where listed.
-
 ## Talks
 
+{: .event-materials }
 | Date | Talk or place | Material |
 | ---- | ---- | ---- |
 | 16 May 2023 | **F-Theory and Singular Elliptic Fibrations** · [Oberseminar Algebraische Geometry, Universität des Saarlandes](https://www.uni-saarland.de/lehrstuhl/lazic/oberseminar-algebraische-geometrie.html) | [Slides (PDF)]({{ '/Materials/Events/TalkSBMay2023.pdf' | relative_url }}) |
@@ -21,6 +20,7 @@ An archive of seminar talks, conference contributions, and workshops. Slides and
 
 ## Conferences and Workshops
 
+{: .event-materials }
 | Date | Conference | Material |
 | ---- | ---- | ---- |
 | Sep 2025 | [SFB-TRR 195 Jahrestagung 2025](https://www.math.uni-tuebingen.de/de/forschung/kombinatorische-algebraische-geometrie/sfb-trr-195/annual-meeting-2025) | [Slides (PDF)]({{ '/Materials/Events/MartinBies-SFBJahrestagung2025.pdf' | relative_url }}) |

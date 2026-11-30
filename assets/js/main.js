@@ -9,6 +9,18 @@
   const contactButton = document.querySelector(".contact-toggle");
   const contacts = document.querySelector(".contact-panel");
 
+  // An oversized sticky rail would hide its last links until the end of a long page.
+  const profile = document.querySelector(".profile");
+  if (profile && "ResizeObserver" in window) {
+    const fitProfile = () => {
+      const inset = parseFloat(getComputedStyle(profile).top);
+      profile.classList.toggle("profile--sticky",
+        !mobileViewport.matches && profile.offsetHeight + inset <= document.documentElement.clientHeight);
+    };
+    new ResizeObserver(fitProfile).observe(profile);
+    window.addEventListener("resize", fitProfile);
+  }
+
   const isExpanded = (button) => button?.getAttribute("aria-expanded") === "true";
   const closest = (target, selector) => target instanceof Element ? target.closest(selector) : null;
 

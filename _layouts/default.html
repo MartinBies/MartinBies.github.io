@@ -55,7 +55,7 @@
     <aside class="profile" aria-label="About {{ author.name | escape }}">
       <img class="profile__portrait" src="{{ '/Materials/Images/picture.jpg' | relative_url | escape }}" width="600" height="533" alt="Portrait of {{ author.name | escape }}" fetchpriority="high">
       <div class="profile__identity">
-        {% unless page.url == '/' %}<p class="profile__name">{{ author.name | escape }}</p>{% endunless %}
+        <p class="profile__name">{{ author.name | escape }}</p>
         <p class="profile__role">{{ author.bio | escape }}</p>
       </div>
 
@@ -82,6 +82,10 @@
               <span class="contact-label">Office</span>
               <a href="tel:{{ author.office_phone_url | escape }}">{{ author.office_phone | escape }}</a>
             </p>
+            <p>
+              <span class="contact-label">Email</span>
+              <a href="mailto:{{ author.email | escape }}">{{ author.email | escape }}</a>
+            </p>
           </address>
           <nav class="profile-links" aria-label="Professional profiles">
             <a href="https://orcid.org/{{ author.orcid | escape }}" rel="me">ORCID</a>
@@ -90,6 +94,7 @@
             <a href="https://www.linkedin.com/in/{{ author.linkedin | escape }}" rel="me">LinkedIn</a>
             <a href="https://www.xing.com/profile/{{ author.xing | escape }}" rel="me">XING</a>
           </nav>
+          <a class="profile-cv" href="{{ '/Materials/General/CV_MartinBies.pdf' | relative_url | escape }}">Academic CV <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </aside>

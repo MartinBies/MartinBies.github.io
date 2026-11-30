@@ -79,6 +79,27 @@ def check_contacts(page, url):
     print("Contact: direct actions, keyboard entry, Escape and outside dismissal OK")
 
 
+def check_desktop_profile(page, url):
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(url + "/publications/")
+    profile = page.locator("aside")
+    cv = profile.get_by_role("link", name="Academic CV")
+    expect(profile.get_by_role("link", name="martin.bies@rptu.de")).to_be_visible()
+    assert cv.bounding_box()["y"] >= profile.locator(".profile-links").bounding_box()["y"]
+    expect(profile).to_have_css("position", "sticky")
+    page.evaluate("window.scrollTo(0, 500)")
+    assert abs(profile.bounding_box()["y"] - 32) < 1
+    expect(cv).to_be_in_viewport(ratio=1)
+
+    page.set_viewport_size({"width": 1440, "height": 450})
+    expect(profile).to_have_css("position", "static")
+    page.evaluate("window.scrollTo(0, 800)")
+    assert profile.bounding_box()["y"] < 0
+    cv.scroll_into_view_if_needed()
+    expect(cv).to_be_in_viewport(ratio=1)
+    print("Desktop profile sticks when it fits; CV remains reachable in a short viewport")
+
+
 def check_layout(page, url):
     for width in [1440, 768, 390, 320]:
         page.set_viewport_size({"width": width, "height": 900})
@@ -97,7 +118,21 @@ def check_layout(page, url):
                 assert resources.count() == 9
                 for group in resources.all():
                     assert group.evaluate("el => el.scrollWidth <= el.clientWidth")
+                if width == 1440:
+                    cells = page.locator("#theory-assignments + ul > li")
+                    first_row = [item.bounding_box()["y"] for item in cells.all()[:5]]
+                    assert len(set(first_row[:4])) == 1 and first_row[4] > first_row[0]
                 expect(page.get_by_role("link", name="Assignment 1 · Theory (PDF)", exact=True)).to_be_visible()
+            if route == "/events/" and width == 320:
+                # A line break inside a word gives its text Range multiple rectangles.
+                words_fit = page.locator("th:nth-child(3), td:nth-child(3) a").evaluate_all("""nodes =>
+                    nodes.every(el => {
+                        const word = document.createRange();
+                        word.setStart(el.firstChild, 0);
+                        word.setEnd(el.firstChild, el.textContent.split(/\\s/)[0].length);
+                        return word.getClientRects().length === 1;
+                    })""")
+                assert words_fit
         print(f"{width}px: six pages fit; skip then Tab reaches each page's first content link")
 
 
@@ -109,7 +144,7 @@ def check_without_js(browser, url):
         link.click(trial=True)
     assert nav.bounding_box()["y"] + nav.bounding_box()["height"] <= page.locator("aside").bounding_box()["y"]
     expect(page.locator("address")).to_be_visible()
-    for link in page.locator("aside a").all():
+    for link in page.locator("aside").get_by_role("link").all():
         link.click(trial=True)
     assert page.locator("address").bounding_box()["width"] >= 250
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -129,6 +164,7 @@ def main():
         page.add_init_script("document.addEventListener('securitypolicyviolation', e => reportPolicyViolation(e.effectiveDirective))")
         check_menu(page, url)
         check_contacts(page, url)
+        check_desktop_profile(page, url)
         check_layout(page, url)
         check_without_js(browser, url)
         assert not errors, errors

@@ -78,6 +78,7 @@ kramdown:
 # Sass/SCSS
 sass:
   style: compressed
+  sourcemap: development
 
 # Outputting
 timezone: Europe/Berlin

@@ -2,6 +2,8 @@
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
 from pathlib import Path
 from threading import Thread
 
@@ -79,6 +81,35 @@ def check_contacts(page, url):
     print("Contact: direct actions, keyboard entry, Escape and outside dismissal OK")
 
 
+def measure_cv(cv):
+    return cv.evaluate("""el => new Promise(resolve => {
+        const observer = new IntersectionObserver(([entry]) => {
+            observer.disconnect();
+            const r = el.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+            const ancestors = [];
+            for (let node = el; node; node = node.parentElement) {
+                const s = getComputedStyle(node);
+                ancestors.push({node: node.tagName + "." + node.className,
+                    rect: node.getBoundingClientRect().toJSON(),
+                    position: s.position, display: s.display, overflow: s.overflow,
+                    lineHeight: s.lineHeight, font: s.font, marginTop: s.marginTop,
+                    paddingBottom: s.paddingBottom, borderBottomWidth: s.borderBottomWidth,
+                    scrollMargin: s.scrollMargin, scrollPadding: s.scrollPadding,
+                    transform: s.transform, outline: s.outline, outlineOffset: s.outlineOffset});
+            }
+            resolve({rect: r.toJSON(), root: entry.rootBounds.toJSON(),
+                intersection: entry.intersectionRect.toJSON(), ratio: entry.intersectionRatio,
+                viewport: [innerWidth, innerHeight], devicePixelRatio,
+                visualViewport: [visualViewport.width, visualViewport.height, visualViewport.scale],
+                scroll: [scrollX, scrollY], documentHeight: document.documentElement.scrollHeight,
+                centerHit: el.contains(hit), focused: document.activeElement === el,
+                focusVisible: el.matches(":focus-visible"), ancestors});
+        });
+        observer.observe(el);
+    })""")
+
+
 def check_desktop_profile(page, url):
     page.set_viewport_size({"width": 1440, "height": 900})
     page.goto(url + "/publications/")
@@ -95,8 +126,35 @@ def check_desktop_profile(page, url):
     expect(profile).to_have_css("position", "static")
     page.evaluate("window.scrollTo(0, 800)")
     assert profile.bounding_box()["y"] < 0
+    before = measure_cv(cv)
     cv.scroll_into_view_if_needed()
-    expect(cv).to_be_in_viewport(ratio=1)
+    after = measure_cv(cv)
+    folder = Path(os.environ["RUNNER_TEMP"]) / "cv-evidence"
+    folder.mkdir(exist_ok=True)
+    evidence = {"browser": page.context.browser.version, "before": before, "after": after}
+    try:
+        expect(cv).to_be_in_viewport(ratio=1)
+    finally:
+        evidence["at_assertion"] = measure_cv(cv)
+        page.screenshot(path=folder / "cv-after-scroll.png")
+        profile.get_by_role("link", name="XING").focus()
+        page.keyboard.press("Tab")
+        evidence["keyboard"] = measure_cv(cv)
+        page.screenshot(path=folder / "cv-keyboard-focus.png")
+        # Use the actual pointer, without any implicit Playwright scrolling.
+        cv.evaluate("""el => el.addEventListener("click", e => {
+            window.cvPointer = {trusted: e.isTrusted, type: e.pointerType, href: el.pathname};
+            e.preventDefault();
+        }, {once: true})""")
+        box = cv.bounding_box()
+        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        evidence["pointer"] = page.evaluate("window.cvPointer")
+        cv.evaluate("el => el.scrollIntoView({block: 'center', inline: 'nearest'})")
+        evidence["centered"] = measure_cv(cv)
+        (folder / "geometry.json").write_text(json.dumps(evidence, indent=2))
+        for name in ("before", "after", "at_assertion", "keyboard", "centered"):
+            print(name, {k: v for k, v in evidence[name].items() if k != "ancestors"})
+        print("Pointer", evidence["pointer"])
     print("Desktop profile sticks when it fits; CV remains reachable in a short viewport")
 
 

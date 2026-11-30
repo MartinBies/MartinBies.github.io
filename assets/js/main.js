@@ -9,6 +9,18 @@
   const contactButton = document.querySelector(".contact-toggle");
   const contacts = document.querySelector(".contact-panel");
 
+  // An oversized sticky rail would hide its last links until the end of a long page.
+  const profile = document.querySelector(".profile");
+  if (profile && "ResizeObserver" in window) {
+    const fitProfile = () => {
+      const inset = parseFloat(getComputedStyle(profile).top);
+      profile.classList.toggle("profile--sticky",
+        !mobileViewport.matches && profile.offsetHeight + inset <= document.documentElement.clientHeight);
+    };
+    new ResizeObserver(fitProfile).observe(profile);
+    window.addEventListener("resize", fitProfile);
+  }
+
   const isExpanded = (button) => button?.getAttribute("aria-expanded") === "true";
   const closest = (target, selector) => target instanceof Element ? target.closest(selector) : null;
 
@@ -41,7 +53,10 @@
     menu.addEventListener("click", (event) => {
       if (closest(event.target, "a")) setMenu(false);
     });
-    mobileViewport.addEventListener("change", () => setMenu(false));
+    mobileViewport.addEventListener("change", () => {
+      setMenu(false);
+      closeContacts();
+    });
   }
 
   contactButton?.addEventListener("click", () => {
@@ -59,6 +74,11 @@
     setMenu(false, menuWasOpen);
     closeContacts();
     if (contactsWereOpen) contactButton.focus();
+  });
+
+  document.addEventListener("focusin", (event) => {
+    if (isExpanded(menuButton) && !closest(event.target, ".site-nav")) setMenu(false);
+    if (isExpanded(contactButton) && !closest(event.target, ".contact-panel-wrapper")) closeContacts();
   });
 
   document.addEventListener("click", (event) => {

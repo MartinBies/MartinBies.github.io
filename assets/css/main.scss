@@ -62,8 +62,7 @@ a:hover {
   text-decoration-color: currentColor;
 }
 
-a:focus-visible,
-button:focus-visible {
+:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--blue) 70%, transparent);
   outline-offset: 4px;
 }
@@ -72,7 +71,7 @@ button:focus-visible {
   position: fixed;
   top: 0.75rem;
   left: 0.75rem;
-  z-index: 100;
+  z-index: 101;
   padding: 0.55rem 0.8rem;
   color: #fff;
   background: var(--blue-dark);
@@ -215,8 +214,15 @@ button:focus-visible {
 
 .profile {
   align-self: start;
-  position: sticky;
   top: 2rem;
+}
+
+.profile--sticky {
+  position: sticky;
+}
+
+.profile-actions {
+  display: none;
 }
 
 .profile__portrait {
@@ -382,6 +388,38 @@ table {
   font-weight: 750;
 }
 
+.resources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.75rem), 1fr));
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.page__content .resources li {
+  margin: 0;
+  display: grid;
+  align-content: center;
+  min-height: 2.85rem;
+  padding: 0.2rem 0.8rem;
+  line-height: 1.35;
+  border-bottom: 1px solid var(--line);
+}
+
+h4:has(+ .resources) {
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 72rem) {
+  .resources { grid-template-columns: repeat(4, minmax(0, max-content)); }
+}
+
 table {
   display: block;
   width: 100%;
@@ -405,6 +443,13 @@ th {
   text-transform: uppercase;
 }
 
+@media (min-width: 768px) {
+  .event-materials td:first-child,
+  .event-materials td:last-child a {
+    white-space: nowrap;
+  }
+}
+
 .site-footer {
   width: min(calc(100% - 3rem), var(--content));
   margin: 0 auto;
@@ -425,6 +470,21 @@ th {
 
   html:not(.js) .site-nav__toggle {
     display: none;
+  }
+
+  html:not(.js) .site-nav {
+    flex-wrap: wrap;
+    padding-block: 0.75rem;
+  }
+
+  html:not(.js) .site-nav__links {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
   }
 
   .site-nav__toggle {
@@ -457,30 +517,67 @@ th {
   .page-shell {
     display: block;
     width: min(calc(100% - 2rem), var(--content));
-    margin: 2.5rem auto 4rem;
+    margin: 1.5rem auto 3rem;
   }
 
   .profile {
     position: static;
     display: grid;
-    grid-template-columns: 4.5rem 1fr;
-    gap: 1rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.25rem 1rem;
     align-items: center;
-    margin-bottom: 3.5rem;
+    margin-bottom: 2rem;
     padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--line);
   }
 
   .profile__portrait {
+    grid-row: span 2;
     width: 4.5rem;
     height: 4.5rem;
   }
 
   .profile__identity { display: none; }
 
+  html:not(.js) .profile__portrait { grid-row: auto; }
+  .profile-actions, .profile-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+
+  .profile-actions a, .profile-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    min-height: 44px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .profile-actions small { font-size: 0.875rem; }
+  .contact-panel .profile-cv { display: none; }
+  .contact-panel { font-size: 0.9375rem; }
+  .contact-label, th { font-size: 0.875rem; letter-spacing: normal; text-transform: none; }
+  .contact-phone { width: auto; flex-wrap: wrap; white-space: normal; }
+  .site-nav__links a, .contact-toggle { font-size: 0.9375rem; letter-spacing: normal; text-transform: none; }
+
+  th, td { padding: 0.65rem 0.35rem; }
+  td:nth-child(2) { overflow-wrap: anywhere; }
+
+  .resources { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .page__content .resources li { padding: 0; }
+  .resources a { display: block; min-height: 44px; padding: 0.65rem 0; font-size: 0.9375rem; }
+  h4:has(+ .resources) { font-size: 0.875rem; letter-spacing: normal; text-transform: none; }
+
+  .contact-panel-wrapper { grid-column: 2; }
+  html:not(.js) .contact-panel-wrapper { grid-column: 1 / -1; }
+
   .contact-toggle {
+    min-height: 44px;
     display: block;
-    justify-self: end;
+    justify-self: start;
     padding: 0.7rem;
   }
 
@@ -502,7 +599,6 @@ th {
   html:not(.js) .contact-panel {
     position: static;
     display: block;
-    grid-column: 1 / -1;
     margin-top: 0;
     padding-inline: 0;
     border: 0;
@@ -511,7 +607,7 @@ th {
 
   html:not(.js) .contact-toggle { display: none; }
 
-  h1 { font-size: clamp(2.65rem, 15vw, 4.2rem); }
+  h1 { font-size: clamp(2.5rem, 11vw, 3.5rem); }
 
   .site-footer {
     width: calc(100% - 2rem);

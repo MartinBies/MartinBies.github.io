@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+
+# Scan a new checkout so an offline or unmanaged cache cannot imply freshness.
+workspace=$(mktemp -d)
+trap 'rm -rf -- "$workspace"' EXIT
+if ! git clone --quiet --depth 1 https://github.com/rubysec/ruby-advisory-db.git "$workspace/db"; then
+  echo "Audit incomplete: advisory database refresh failed." >&2
+  exit 2
+fi
+echo "ruby-advisory-db $(git -C "$workspace/db" rev-parse HEAD)"
+bundle exec bundle-audit check --database "$workspace/db"

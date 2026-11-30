@@ -1,106 +1,57 @@
-# Martin Bies's homepage
+# Martin Bies’s academic portfolio
 
-This is the source for <https://martinbies.github.io>. GitHub Pages builds it
-with Jekyll whenever changes are pushed to the repository.
+Jekyll generates this static site for <https://martinbies.github.io/>. Edit the home page in `index.md`, interior pages in `_pages/`, shared navigation in `_data/navigation.yml`, and contact details in `_config.yml`. The shared layout, local stylesheet, and small disclosure script are in `_layouts/` and `assets/`. Public downloads retain their paths under `Materials/`.
 
-The local bundle declares only the Jekyll engine, Markdown parser, sitemap plugin,
-and development tools used here. It deliberately omits the `github-pages`
-meta-gem: its unused remote-theme dependency requires a vulnerable Rubyzip
-version. GitHub's managed Pages build environment is maintained separately by
-GitHub; this lockfile controls local builds and tests.
+## Install and preview
 
-## Preview locally
-
-The site requires Ruby, Bundler, and the dependencies pinned in `Gemfile.lock`.
-From the repository root, install the dependencies once:
+Use Ruby **3.3.14** (see `.ruby-version`), Bundler **2.5.4**, and the committed lockfile. On Linux, install a C/C++ toolchain, Ruby development headers, and development packages for OpenSSL, zlib and libyaml when building Ruby from source. With that Ruby active, run from the repository root:
 
 ```sh
-bundle install
-```
-
-Then start the local preview server:
-
-```sh
+gem install bundler -v 2.5.4 --no-document
+BUNDLE_FROZEN=true bundle _2.5.4_ install
 bundle exec rake preview
 ```
 
-Open <http://127.0.0.1:4000> in a browser. Jekyll watches the source files and
-rebuilds the site when they change; LiveReload refreshes the browser. Stop the
-server with `Ctrl+C`. If either port is already occupied, choose alternatives:
+Open <http://127.0.0.1:4000>. Stop LiveReload with Ctrl+C. To use other ports, run `PORT=4100 LIVERELOAD_PORT=35730 bundle exec rake preview`. The development preview permits LiveReload. To inspect the production policy, serve the built files:
 
 ```sh
-PORT=4100 LIVERELOAD_PORT=35730 bundle exec rake preview
+bundle exec rake build
+python3 -m http.server 4100 --bind 127.0.0.1 --directory _site
 ```
 
-## Inspect the mobile layout in a desktop browser
-
-Start the preview server with `bundle exec rake preview`, open
-<http://127.0.0.1:4000>, and then use your browser’s responsive-design mode.
-This emulates a mobile viewport, touch input, pixel density, and orientation; it
-does not require a physical phone.
-
-### Chrome, Chromium, or Microsoft Edge
-
-1. Open Developer Tools with `F12` or `Ctrl+Shift+I` (`Cmd+Option+I` on macOS).
-2. Toggle the device toolbar with `Ctrl+Shift+M` (`Cmd+Shift+M` on macOS).
-3. Select a preset such as **iPhone 14 Pro** or **Pixel 7**, or choose
-   **Responsive** and drag the viewport edges.
-4. Use the rotate button to test portrait and landscape orientations.
-5. Reload once with Developer Tools open. The site versions its CSS and
-   JavaScript automatically, so subsequent Jekyll rebuilds should appear
-   without stale browser assets.
-
-### Firefox
-
-1. Open Responsive Design Mode with `Ctrl+Shift+M` (`Cmd+Option+M` on macOS).
-2. Choose a device preset or enter a custom width and height.
-3. Enable touch simulation with the hand icon and use the rotate control to
-   test both orientations.
-
-### Safari on macOS
-
-1. In Safari’s advanced settings, enable **Show features for web developers**.
-2. Choose **Develop → Enter Responsive Design Mode**, or press `Option+Cmd+R`.
-3. Select an iPhone/iPad preset and test portrait and landscape modes.
-
-While testing the burger menu, verify that it opens and closes by touch/click,
-closes after selecting a link or clicking outside, closes with `Escape`, moves
-keyboard focus into the menu when opened, and returns focus to the menu button
-when dismissed with `Escape`.
-
-To build the production site and validate its HTML, accessibility basics,
-assets, and internal links:
-
-```sh
-bundle exec rake check
-```
-
-Use `bundle exec rake build` when only a production build is needed. Check the
-Ruby dependencies against the latest security-advisory database with:
-
-```sh
-bundle exec rake audit
-```
-
-The generated site is written to `_site/`, which is intentionally ignored by
-Git.
-
-## Test suite
-
-After `bundle install`, run:
+## Validate
 
 ```sh
 ./scripts/test
+python3 -m venv .venv
+.venv/bin/pip install -r scripts/browser-requirements.txt
+.venv/bin/python scripts/browser_test.py
+bundle exec rake audit
 ```
 
-The script builds the production site, validates its pages and links, and runs
-12 security regression tests using Minitest. It prints `All tests passed.` and
-exits with status 0 on success, or stops with a nonzero status on failure.
-Tests use temporary copies and require no browser, server, or network access.
-The script can also be invoked by its full path from another directory.
+The first command cleans and builds once in production mode, checks generated HTML, dates, fragments, assets, downloads, sitemap and metadata, then runs security regression tests. It exits nonzero on failure. `bundle exec rake check` runs the build and HTML validator alone. To inspect **existing output** without rebuilding, run `bundle exec ruby scripts/check_site.rb _site`. Tests that render hostile metadata use an isolated in-memory render and do not replace the production artifact.
 
-Dependency auditing is separate: `bundle exec rake audit` requires network
-access to refresh the advisory database.
+The browser suite needs Python 3 with venv and an installed **Google Chrome stable**. It starts a temporary loopback server, opens the existing production output, and checks keyboard focus, disclosure behavior, navigation without JavaScript, and reflow. The Ruby and browser assertions run offline after installation. Check external destinations separately, retrying HEAD failures with GET and investigating publisher blocks before changing citation links.
+
+Auditing needs Git and network access. The audit clones RubySec’s current database into a temporary directory, prints the database commit, and scans the lockfile. A refresh failure reports an incomplete audit; an advisory reports the affected gem and advisory. Both fail the job. Findings apply to build/validation dependencies. Review updates and rerun the complete suite.
+
+## GitHub Pages transition and publishing
+
+The review baseline used **Deploy from a branch → master → /(root)**. Repository workflow files alone do not switch that setting or enable required checks. An administrator can perform the following cutover after independent review:
+
+1. Submit the reviewed commits as a PR targeting `master`. Allow Actions to run the pinned actions if repository policy requires it. Wait for **Validate site** and **audit / Audit locked gems**. Use the exact check names GitHub displays for this repository when configuring protections.
+2. Under **Settings → Rules → Rulesets** (or **Branches → Branch protection**), protect `master`. Require a pull request, both successful checks from GitHub Actions, and an up-to-date branch before merging. Apply the rule to administrators as appropriate and review bypass permissions. Under **Settings → Environments → github-pages → Deployment branches and tags**, permit only the `master` branch.
+3. Before merging, set **Settings → Pages → Build and deployment → Source → GitHub Actions**. This replaces the managed branch publisher. Use the committed workflow as the only publisher. If the UI offers workflow templates, skip generating another workflow.
+4. Merge the approved PR. On a push to `master`, the workflow builds once, runs the same checks on `_site`, and uploads those files as the `github-pages` artifact. The deployment job consumes that run’s artifact after validation and the independent audit succeed. Its token has only Pages write and OIDC permissions. PR and weekly runs have read access and no deployment job can run on those events.
+5. Check the **Portfolio** workflow and **github-pages** deployment for the merged SHA. Verify the public homepage, Software, an existing PDF and an unknown URL (custom 404 with HTTP 404). Confirm the Pages source still reads GitHub Actions and there is only one publisher.
+
+Dependabot checks action and gem updates monthly. Inspect upstream action release changes, including composite actions’ nested pins, before accepting a new full SHA. Review browser-tool and Ruby patch versions periodically. Ruby 3.3 support is scheduled to end in March 2027; test the next supported series with this lockfile and its standard-library dependencies before switching. The Monday audit runs independently of publication.
+
+## Rollback
+
+For a content regression, create a PR restoring the last known-good content and assets, keeping the validation workflow. Restore corresponding checks for any intentionally reverted design contract. Pass both checks, merge and verify the resulting deployment SHA. A failed validation or audit does not run the deployment job. Inspect its log and fix or revert the failing change through a PR.
+
+To undo the **entire cutover**, record the current state and last successful baseline SHA. Prepare a revert PR against `master` restoring that baseline source, including removal of the new publisher. Build/test that tree locally before proceeding. An administrator must first adjust required checks that exist only in the workflow being reverted. Wait for or cancel any in-flight publication, merge the reviewed revert, then select **Settings → Pages → Source → Deploy from a branch → master → /(root) → Save**. Verify the managed build and public routes. The restored managed pipeline has its original validation limitations.
 
 ## Security review (23 October 2026)
 
@@ -120,13 +71,6 @@ this repository. It generates static files for GitHub Pages and does not use a
 PHP request runtime. The [21 October PHP advisory](https://www.php.net/archive/2026.php#2026-10-21-5)
 for CVE-2026-109618 and CVE-2026-109619 therefore requires no PHP patch in this
 project. This assessment does not cover other applications or hosting accounts.
-
-### Common setup issues
-
-- If `bundle` is unavailable, install Bundler with `gem install bundler`.
-- If native gems fail to compile on Debian or Ubuntu, install the Ruby
-  development tools with `sudo apt install ruby-dev build-essential` and retry
-  `bundle install`.
 
 ## Copyright
 

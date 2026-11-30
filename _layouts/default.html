@@ -11,6 +11,7 @@
   {% assign asset_version = site.time | date: '%s' %}
   <title>{% if page.url == '/' %}{{ site.title | escape }}{% else %}{{ page.title | escape }} {{ site.title_separator | escape }} {{ site.name | escape }}{% endif %}</title>
   <meta name="description" content="{{ page_description | escape }}">
+  {% if page.sitemap == false %}<meta name="robots" content="noindex">{% endif %}
   <meta name="author" content="{{ site.author.name | escape }}">
   <meta name="theme-color" content="#f5f2eb">
   <link rel="canonical" href="{{ page.url | absolute_url | escape }}">
@@ -19,6 +20,10 @@
   <meta property="og:description" content="{{ page_description | escape }}">
   <meta property="og:url" content="{{ page.url | absolute_url | escape }}">
   <meta property="og:site_name" content="{{ site.title | escape }}">
+  <meta property="og:image" content="{{ '/assets/images/social.png' | absolute_url | escape }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Martin Bies · Scientific software and mathematical physics">
   <link rel="icon" href="{{ '/Materials/Images/favicon.ico' | relative_url | escape }}" sizes="any">
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url | escape }}?v={{ asset_version }}">
   <script src="{{ '/assets/js/main.js' | relative_url | escape }}?v={{ asset_version }}" defer></script>
@@ -28,7 +33,7 @@
 
   <header class="site-header">
     <nav class="site-nav" aria-label="Primary navigation">
-      <a class="site-title" href="{{ '/' | relative_url | escape }}" aria-label="Martin Bies, homepage">
+      <a class="site-title" href="{{ '/' | relative_url | escape }}" aria-label="Martin Bies, homepage"{% if page.url == '/' %} aria-current="page"{% endif %}>
         <span class="site-mark" aria-hidden="true">MB</span>
         <span>Martin Bies</span>
       </a>
@@ -45,7 +50,7 @@
     </nav>
   </header>
 
-  <main id="main-content" class="page-shell">
+  <div class="page-shell">
     {% assign author = site.author %}
     <aside class="profile" aria-label="About {{ author.name | escape }}">
       <img class="profile__portrait" src="{{ '/Materials/Images/picture.jpg' | relative_url | escape }}" width="600" height="533" alt="Portrait of {{ author.name | escape }}" fetchpriority="high">
@@ -54,6 +59,10 @@
         <p class="profile__role">{{ author.bio | escape }}</p>
       </div>
 
+      <div class="profile-actions">
+        <a href="mailto:{{ author.email | escape }}">Email</a>
+        <a href="{{ '/Materials/General/CV_MartinBies.pdf' | relative_url | escape }}">Academic CV <small>(PDF)</small></a>
+      </div>
       <div class="contact-panel-wrapper">
         <button class="contact-toggle" type="button" aria-expanded="false" aria-controls="author-contact">Contact</button>
         <div class="contact-panel" id="author-contact">
@@ -90,17 +99,17 @@
       </div>
     </aside>
 
-    <article class="page">
+    <main id="main-content" class="page" tabindex="-1">
       {% if page.url == '/' %}<p class="page-kicker">Software · geometry · string theory</p>{% endif %}
       <h1>{{ page.title | escape }}</h1>
       <div class="page__content">
         {{ content }}
       </div>
-    </article>
-  </main>
+    </main>
+  </div>
 
   <footer class="site-footer">
-    <p>&copy; {{ site.time | date: '%Y' }} {{ site.name | default: site.title | escape }} <span aria-hidden="true">·</span> Last generated <time datetime="{{ site.time | date_to_xmlschema }}">{{ site.time | date: '%-d %b %Y' }}</time>.</p>
+    <p>&copy; {{ site.time | date: '%Y' }} {{ site.name | default: site.title | escape }}</p>
   </footer>
 </body>
 </html>

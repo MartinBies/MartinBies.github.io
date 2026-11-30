@@ -95,9 +95,20 @@ class SecurityTest < Minitest::Test
   end
 
   def test_development_files_are_not_published
-    %w[Gemfile Gemfile.lock Rakefile README.md scripts test website-push.sh].each do |name|
+    %w[Gemfile Gemfile.lock Rakefile README.md scripts test website-push.sh .github .ruby-version .venv review source screenshots validation website-review.zip REVIEW.md REPRODUCE.md changes.patch manifest.json SHA256SUMS].each do |name|
       refute File.exist?(File.join(SITE, name)), "Published development file: #{name}"
     end
+  end
+
+  def test_only_public_files_enter_the_artifact
+    # Every new top-level asset or publication route gets an explicit review.
+    assets = %w[assets/css/main.css assets/js/main.js assets/images/social.png]
+    documents = %w[index.html 404.html events/index.html publications/index.html software/index.html teaching/index.html robots.txt sitemap.xml]
+    materials = Dir.chdir(ROOT) { Dir["Materials/**/*"].select { |path| File.file?(path) } }
+    published = Dir.chdir(SITE) do
+      Dir.glob("**/*", File::FNM_DOTMATCH).select { |path| File.file?(path) }
+    end
+    assert_equal (assets + documents + materials).sort, published.sort
   end
 
   def test_metadata_cannot_inject_html_or_attributes
@@ -108,7 +119,10 @@ class SecurityTest < Minitest::Test
     site = Jekyll::Site.new(config)
     site.reset
     site.read
-    site.pages.each { |page| page.data["title"] = payload }
+    site.pages.each do |page|
+      page.data["title"] = payload
+      page.data["excerpt"] = payload
+    end
     site.generate
     site.render
     site.pages.select { |page| page.output_ext == ".html" }.each do |page|

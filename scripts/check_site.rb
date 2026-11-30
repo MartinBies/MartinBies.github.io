@@ -8,7 +8,6 @@ require "uri"
 SITE_DIR = Pathname.new(ARGV.fetch(0, "_site")).expand_path
 INTERNAL_HOSTS = %w[martinbies.github.io www.martinbies.github.io].freeze
 SAFE_SCHEMES = %w[http https mailto tel].freeze
-DATE_FORMAT = /\A\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\z/
 LEGACY_MONTH = /\b(?:January|February|March|April|June|July|August|September|Sept\.|October|November|December|Jan\.|Feb\.|Mar\.|Apr\.|Aug\.|Oct\.|Nov\.|Dec\.)\b/
 errors = []
 html_files = Dir[SITE_DIR.join("**/*.html")].sort
@@ -61,9 +60,20 @@ pages.each do |url, document|
 
   visible_text = document.xpath("//text()[not(ancestor::script) and not(ancestor::style)]").text
   errors << "#{label}: date uses a nonstandard month format" if visible_text.match?(LEGACY_MONTH)
-  generated_date = document.at_css(".site-footer time")&.text.to_s.strip
-  errors << "#{label}: generation date must use D Mon YYYY" unless generated_date.match?(DATE_FORMAT)
   errors << "#{label}: missing strict referrer policy" unless document.at_css('meta[name="referrer"][content="strict-origin-when-cross-origin"]')
+
+  canonical = "https://martinbies.github.io#{url}"
+  errors << "#{label}: incorrect canonical URL" unless document.at_css('link[rel="canonical"]')&.[]("href") == canonical
+  { "og:url" => canonical, "og:image" => "https://martinbies.github.io/assets/images/social.png",
+    "og:description" => document.at_css('meta[name="description"]')&.[]("content") }.each do |property, expected|
+    errors << "#{label}: incorrect #{property}" unless document.at_css("meta[property='#{property}']")&.[]("content") == expected
+  end
+  if url == "/404.html"
+    errors << "404 must request noindex" unless document.at_css('meta[name="robots"][content="noindex"]')
+  else
+    current = document.css('.site-nav [aria-current="page"]').map { |link| link["href"] }
+    errors << "#{label}: incorrect current navigation link" unless current == [url]
+  end
 
   policy = document.at_css('meta[http-equiv="Content-Security-Policy"]')&.[]("content").to_s
   required_directives = ["default-src 'self'", "base-uri 'self'", "object-src 'none'", "script-src 'self'", "style-src 'self'", "form-action 'none'", "upgrade-insecure-requests"]
@@ -146,7 +156,17 @@ pages.each do |url, document|
   end
 end
 
-source_files = Dir["_layouts/**/*", "_pages/**/*", "_data/**/*", "assets/**/*", "index.md"].select { |path| File.file?(path) }
+expected_urls = %w[/ /software/ /events/ /teaching/ /publications/ /404.html]
+errors << "Unexpected page inventory" unless pages.keys.sort == expected_urls.sort
+sitemap = Nokogiri::XML(SITE_DIR.join("sitemap.xml").read) { |config| config.strict.nonet }
+locations = sitemap.xpath("//*[local-name()='loc']").map(&:text)
+expected_urls.each do |url|
+  present = locations.include?("https://martinbies.github.io#{url}")
+  errors << "Incorrect sitemap membership: #{url}" unless present == (url != "/404.html")
+end
+errors << "Missing social image" unless SITE_DIR.join("assets/images/social.png").file?
+
+source_files = Dir["_layouts/**/*", "_pages/**/*", "_data/**/*", "assets/css/**/*", "assets/js/**/*", "index.md"].select { |path| File.file?(path) }
 source = source_files.map { |source_path| File.read(source_path) }.join("\n")
 
 %w[main.min.js jquery-1.12.4 greedy-nav magnificPopup smoothScroll fitVids].each do |legacy|

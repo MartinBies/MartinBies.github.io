@@ -11,7 +11,7 @@ My work connects F-theory, toric geometry, Brill–Noether theory, and root bund
 
 ## Software
 
-I contribute to the open-source [OSCAR Computer Algebra System](https://www.oscar-system.org/), with a particular focus on [toric varieties](https://docs.oscar-system.org/stable/AlgebraicGeometry/ToricVarieties/intro/) and [FTheoryTools](https://docs.oscar-system.org/stable/Experimental/FTheoryTools/introduction/). More of my software is available on [GitHub](https://github.com/herearound).
+I contribute to the open-source [OSCAR Computer Algebra System](https://www.oscar-system.org/), with a particular focus on [toric varieties](https://docs.oscar-system.org/stable/AlgebraicGeometry/ToricVarieties/intro/) and [FTheoryTools](https://docs.oscar-system.org/stable/Experimental/FTheoryTools/introduction/). See the [software guide]({{ '/software/' | relative_url }}) or browse my code on [GitHub](https://github.com/herearound).
 
 ## Teaching and talks
 

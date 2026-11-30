@@ -15,7 +15,7 @@ end
 
 desc "Check bundled Ruby dependencies against the current advisory database"
 task :audit do
-  sh "bundle exec bundle-audit check --update"
+  sh "./scripts/audit"
 end
 
 desc "Serve the website locally with automatic browser refresh"

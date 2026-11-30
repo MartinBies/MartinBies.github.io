@@ -41,7 +41,10 @@
     menu.addEventListener("click", (event) => {
       if (closest(event.target, "a")) setMenu(false);
     });
-    mobileViewport.addEventListener("change", () => setMenu(false));
+    mobileViewport.addEventListener("change", () => {
+      setMenu(false);
+      closeContacts();
+    });
   }
 
   contactButton?.addEventListener("click", () => {
@@ -59,6 +62,11 @@
     setMenu(false, menuWasOpen);
     closeContacts();
     if (contactsWereOpen) contactButton.focus();
+  });
+
+  document.addEventListener("focusin", (event) => {
+    if (isExpanded(menuButton) && !closest(event.target, ".site-nav")) setMenu(false);
+    if (isExpanded(contactButton) && !closest(event.target, ".contact-panel-wrapper")) closeContacts();
   });
 
   document.addEventListener("click", (event) => {

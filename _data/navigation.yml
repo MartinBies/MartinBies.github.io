@@ -1,5 +1,7 @@
 # main links
 main:
+  - title: "Software"
+    url: /software/
   - title: "Publications"
     url: /publications/
   - title: "Talks"

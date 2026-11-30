@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-gem "jekyll", "~> 3.10.0"
+gem "jekyll", "~> 4.4.1"
 gem "jekyll-sitemap", "~> 1.4", group: :jekyll_plugins
 gem "kramdown-parser-gfm", "~> 1.1"
 # LiveReload uses JSON; keep the native parser on a patched release.

@@ -42,7 +42,7 @@ permalink: /events/
 | 6 Jul 2023 | Root bundles: Applications to F-theory Standard model · [String Pheno 2023, Daejeon](https://indico.cern.ch/event/1270020/) | [Slides (PDF)]({{ '/Materials/Events/PresentationStringPheno2023MartinBies.pdf' | relative_url }}) |
 | 31 May 2023 | FTheoryTools: String theory applications of OSCAR · [Computeralgebra-Tagung, Hannover](https://konferenz.uni-hannover.de/event/83/timetable/?view=standard_inline_minutes) | [Slides (PDF)]({{ '/Materials/Events/PresentationCAT2023MartinBies.pdf' | relative_url }}) |
 | 21–23 Feb 2023 | [OSCAR developer meeting, Kaiserslautern, GER](https://www.oscar-system.org/events/meetings/2023-02/) · Participant | |
-| Jul 2022 | [Strings 2022, Vienna](https://indico.cern.ch/event/1085701/) · Participant | |
+| 18–22 Jul 2022 | [Strings 2022, Vienna](https://indico.cern.ch/event/1085701/) · Participant | |
 | 13 Jul 2022 | Towards F-theory MSSMs · [String Math 2022, Warsaw](https://stringmath2022.fuw.edu.pl/) | [Slides (PDF)]({{ '/Materials/Events/MartinBies-StringMath2022.pdf' | relative_url }}) |
 | 6 Jul 2022 | Towards F-theory MSSMs · [String Pheno 2022, Liverpool](https://conference.ippp.dur.ac.uk/event/1072/) | [Slides (PDF)]({{ '/Materials/Events/MartinBies-StringPheno2022.pdf' | relative_url }}) |
 | 6–10 Jun 2022 | [Geometry, Topology and Singular Special Holonomy Spaces, Freiburg](https://sites.duke.edu/scshgap/geometry-topology-and-singular-special-holonomy-spaces-6-10-june-2022-freiburg-university/) · Participant | |

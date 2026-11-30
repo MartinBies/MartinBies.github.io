@@ -54,6 +54,19 @@ exclude:
   - scripts
   - vendor
   - website-push.sh
+  - .github
+  - .ruby-version
+  - .venv
+  - review
+  - source
+  - screenshots
+  - validation
+  - website-review.zip
+  - REVIEW.md
+  - REPRODUCE.md
+  - changes.patch
+  - manifest.json
+  - SHA256SUMS
 
 # Conversion
 markdown: kramdown
